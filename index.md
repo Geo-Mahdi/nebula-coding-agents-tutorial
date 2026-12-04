@@ -184,7 +184,7 @@ opencode --version
 
 `opencode --version` must print a version number before you continue. If it doesn't, open a new terminal and try again, and see the table in Section 3.4.
 
-**A note on opencode 2.** opencode.ai now also offers version 2, installed with `curl -fsSL https://opencode.ai/v2/install | bash`, plus desktop downloads. Its [migration page](https://opencode.ai/docs/migrate-v1/) says version 2 still reads the version 1 config format used here, so the configuration below works for both. Don't install both side by side: remove the npm version first (`npm uninstall -g opencode-ai`) if you switch. The commands in this tutorial, such as `opencode models nebula`, are those of version 1.
+**A note on opencode 2.** opencode.ai now also offers version 2, installed with `curl -fsSL https://opencode.ai/v2/install | bash`, plus desktop downloads. Its [migration page](https://opencode.ai/docs/migrate-v1/) says version 2 still reads the version 1 config format used here, so the configuration below works for both. Don't install both side by side: remove the npm version first (`npm uninstall -g opencode-ai`) if you switch. The commands in this tutorial are those of version 1; where version 2 needs a different command, Section 4.4 says so. `opencode --version` shows which version you have.
 
 ### 4.2 Configure
 
@@ -355,7 +355,16 @@ Check that opencode sees Nebula:
 opencode models nebula
 ```
 
-You should see lines such as `nebula/SURF.Qwen3.8-27B-FP8`. Then start opencode inside the folder you want to work on (on Windows, `cd $HOME\projects\my-analysis`):
+You should see lines such as `nebula/SURF.Qwen3.8-27B-FP8`.
+
+**opencode version 2** (`opencode --version` starts with 2) answers `Unexpected positional argument: "nebula"` to that command. Version 2 also runs a background service that keeps using your old settings until you restart it, so after any change to the config run:
+
+```bash
+opencode service restart
+opencode models | grep -i nebula
+```
+
+On Windows, the second line is `opencode models | Select-String nebula`. Then start opencode inside the folder you want to work on (on Windows, `cd $HOME\projects\my-analysis`):
 
 ```bash
 cd ~/projects/my-analysis
@@ -685,7 +694,8 @@ Add-Content $PROFILE 'fnm env --use-on-cd --shell powershell | Out-String | Invo
 
 | What you see | What it means | Fix |
 | --- | --- | --- |
-| No Nebula models in `/models` or in `opencode models nebula` | The config file is invalid and opencode ignored it, or it's in the wrong place | Run the check at the end of the Section 4.2 script. On error, rerun the script. For the Flatpak, check the path in Section 4.5 |
+| No Nebula models in `/models` or in `opencode models nebula` | The config file is invalid and opencode ignored it, or it's in the wrong place, or (version 2) the background service still has the old settings | Run the check at the end of the Section 4.2 script. On error, rerun the script. For the Flatpak, check the path in Section 4.5. With version 2, run `opencode service restart` |
+| `Unexpected positional argument: "nebula"` | You have opencode version 2 | Use the version 2 commands in Section 4.4 |
 | `Expecting ':' delimiter`, `Expecting ',' delimiter` or `Unexpected token` | A hand edit broke the JSON | Rerun the Section 4.2 script, then the Section 4.3 script |
 | `Managed service port ... already in use` | The desktop app and the terminal version are both running | Close one of them. If no window is open, end the leftover process. Ubuntu and macOS: `pkill -f opencode`. Windows: `Stop-Process -Name opencode` |
 
