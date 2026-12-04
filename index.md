@@ -38,12 +38,12 @@ Two consequences follow, and the rest of this tutorial is built around them:
 
 ### 1.2 Nebula
 
-**Nebula** is VU's LLM service, run by the Network Institute at [nebula.cs.vu.nl](https://nebula.cs.vu.nl). It is a version of Open WebUI with a chat website and an API ([source code](https://github.com/networkinstitutevu/Nebula), [API examples](https://github.com/networkinstitutevu/nebula-api-examples)). The API offers two formats, which is why it works with both agents in this tutorial:
+**Nebula** is VU's LLM service, run by the Network Institute. Its user documentation is at [nebula.cs.vu.nl](https://nebula.cs.vu.nl), and the Pro server, which this tutorial uses, is at [pro.nebula.cs.vu.nl](https://pro.nebula.cs.vu.nl). It is a version of Open WebUI with a chat website and an API ([source code](https://github.com/networkinstitutevu/Nebula), [API examples](https://github.com/networkinstitutevu/nebula-api-examples)). The API offers two formats, which is why it works with both agents in this tutorial:
 
 | API format | Address | Used by |
 | --- | --- | --- |
-| OpenAI-compatible | `https://nebula.cs.vu.nl/api` (for example `/api/chat/completions`, `/api/models`) | opencode |
-| Anthropic Messages | `https://nebula.cs.vu.nl/api/v1/messages` | Claude Code |
+| OpenAI-compatible | `https://pro.nebula.cs.vu.nl/api` (for example `/api/chat/completions`, `/api/models`) | opencode |
+| Anthropic Messages | `https://pro.nebula.cs.vu.nl/api/v1/messages` | Claude Code |
 
 ### 1.3 The two agents covered
 
@@ -96,7 +96,7 @@ Your API key works like a password: anyone who has it can use Nebula as you.
 
 ### 3.1 A Nebula API key
 
-1. Log in at [nebula.cs.vu.nl](https://nebula.cs.vu.nl).
+1. Log in to the Pro server at [pro.nebula.cs.vu.nl](https://pro.nebula.cs.vu.nl). Keys are tied to the server they were made on, so a key from the old address (`nebula.cs.vu.nl`, before 1 December 2026) may not work; create a new one here.
 2. Click your name or picture (bottom left), then **Settings**.
 3. Open **Account**, find **API Keys**, and click to create a key.
 4. Copy the key. It starts with `sk-`. Keep it in your password manager.
@@ -108,13 +108,13 @@ No **API Keys** section? API access has to be switched on for your account. Ask 
 Ubuntu and macOS:
 
 ```bash
-curl -s -H "Authorization: Bearer sk-..." https://nebula.cs.vu.nl/api/models | python3 -c 'import json,sys; d=json.load(sys.stdin); print("\n".join(sorted(m["id"] for m in d["data"])) if "data" in d else d)'
+curl -s -H "Authorization: Bearer sk-..." https://pro.nebula.cs.vu.nl/api/models | python3 -c 'import json,sys; d=json.load(sys.stdin); print("\n".join(sorted(m["id"] for m in d["data"])) if "data" in d else d)'
 ```
 
 Windows (PowerShell):
 
 ```powershell
-(Invoke-RestMethod https://nebula.cs.vu.nl/api/models -Headers @{ Authorization = "Bearer sk-..." }).data.id | Sort-Object -Unique
+(Invoke-RestMethod https://pro.nebula.cs.vu.nl/api/models -Headers @{ Authorization = "Bearer sk-..." }).data.id | Sort-Object -Unique
 ```
 
 You should see model IDs such as `FAST.gpt-oss:120b` and `SURF.Qwen3.8-27B-FP8`. `Your session has expired or the token is invalid`, `Not authenticated` or `401 (Unauthorized)` means the key is wrong, incomplete or not enabled. On macOS, if the command asks you to install "command line developer tools", cancel; you can see the same list later with `opencode models nebula` (Section 4.4).
@@ -193,7 +193,7 @@ opencode reads its settings from `~/.config/opencode/opencode.json` on all three
 | Field | Value | Why |
 | --- | --- | --- |
 | `npm` | `@ai-sdk/openai-compatible` | Nebula speaks the OpenAI API format |
-| `options.baseURL` | `https://nebula.cs.vu.nl/api` | Exactly this. No `/v1` at the end, no trailing slash |
+| `options.baseURL` | `https://pro.nebula.cs.vu.nl/api` | Exactly this. No `/v1` at the end, no trailing slash |
 | `options.apiKey` | your `sk-...` key | See "Where to keep the key" below |
 | `models` | one entry per model ID | IDs must match Nebula's list exactly, including case and `:` |
 | `model` (top level) | `nebula/<model ID>` | Optional: the model opencode starts with |
@@ -216,7 +216,7 @@ cat > ~/.config/opencode/opencode.json <<EOF
       "npm": "@ai-sdk/openai-compatible",
       "name": "Nebula (VU)",
       "options": {
-        "baseURL": "https://nebula.cs.vu.nl/api",
+        "baseURL": "https://pro.nebula.cs.vu.nl/api",
         "apiKey": "$NEBULA_KEY"
       },
       "models": {
@@ -265,7 +265,7 @@ Then paste the following block. If Windows Terminal warns that the text contains
         npm     = "@ai-sdk/openai-compatible"
         name    = "Nebula (VU)"
         options = [ordered]@{
-          baseURL = "https://nebula.cs.vu.nl/api"
+          baseURL = "https://pro.nebula.cs.vu.nl/api"
           apiKey  = $key
         }
         models  = [ordered]@{
@@ -397,13 +397,13 @@ chmod 600 ~/.var/app/ai.opencode.opencode/config/opencode/opencode.json
 
 Keep the key in the file (option 1 above); on Ubuntu and macOS the desktop app doesn't see variables set in `~/.bashrc` or `~/.zshrc`.
 
-**Without a config file:** the app has a **Custom provider** screen in its provider settings. Enter Provider ID `nebula`, Base URL `https://nebula.cs.vu.nl/api` and your API key, then add the model IDs from Section 6.1. Don't use the other providers listed on that screen.
+**Without a config file:** the app has a **Custom provider** screen in its provider settings. Enter Provider ID `nebula`, Base URL `https://pro.nebula.cs.vu.nl/api` and your API key, then add the model IDs from Section 6.1. Don't use the other providers listed on that screen.
 
 Don't run the desktop app and the terminal version at the same time (see the port error in Section 7).
 
 ## 5. Setting up Claude Code
 
-Claude Code talks to Nebula through its Anthropic-compatible endpoint, `https://nebula.cs.vu.nl/api/v1/messages`. It sends your key as `Authorization: Bearer` and uses the Nebula model IDs you configure. Run the check in Section 5.3 before you start, to confirm that the endpoint is available for your account.
+Claude Code talks to Nebula through its Anthropic-compatible endpoint, `https://pro.nebula.cs.vu.nl/api/v1/messages`. It sends your key as `Authorization: Bearer` and uses the Nebula model IDs you configure. Run the check in Section 5.3 before you start, to confirm that the endpoint is available for your account.
 
 ### 5.1 Install
 
@@ -431,7 +431,7 @@ Claude Code is pointed at Nebula with environment variables. You can put them in
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| `ANTHROPIC_BASE_URL` | `https://nebula.cs.vu.nl/api` | No `/v1`: Claude Code adds `/v1/messages` itself |
+| `ANTHROPIC_BASE_URL` | `https://pro.nebula.cs.vu.nl/api` | No `/v1`: Claude Code adds `/v1/messages` itself |
 | `ANTHROPIC_AUTH_TOKEN` | your `sk-...` key | Sent as `Authorization: Bearer`, the format Nebula expects. Use this, not `ANTHROPIC_API_KEY` |
 | `ANTHROPIC_MODEL` | `SURF.Qwen3.8-27B-FP8` | The main model |
 | `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL` | the same model ID | Claude Code switches between these three model tiers, and makes small background calls with the Haiku one. Without these, it asks Nebula for Anthropic models that Nebula doesn't have |
@@ -454,7 +454,7 @@ M=SURF.Qwen3.8-27B-FP8
 cat > ~/.claude/settings.json <<EOF
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://nebula.cs.vu.nl/api",
+    "ANTHROPIC_BASE_URL": "https://pro.nebula.cs.vu.nl/api",
     "ANTHROPIC_AUTH_TOKEN": "$NEBULA_KEY",
     "ANTHROPIC_MODEL": "$M",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "$M",
@@ -494,7 +494,7 @@ Then paste the following block. If Windows Terminal warns that the text contains
   $m = "SURF.Qwen3.8-27B-FP8"
   $settings = @{
     env = [ordered]@{
-      ANTHROPIC_BASE_URL                       = "https://nebula.cs.vu.nl/api"
+      ANTHROPIC_BASE_URL                       = "https://pro.nebula.cs.vu.nl/api"
       ANTHROPIC_AUTH_TOKEN                     = $key
       ANTHROPIC_MODEL                          = $m
       ANTHROPIC_DEFAULT_OPUS_MODEL             = $m
@@ -524,7 +524,7 @@ Ubuntu and macOS:
 printf "Nebula key: "; read -s ANTHROPIC_AUTH_TOKEN; echo
 case "$ANTHROPIC_AUTH_TOKEN" in sk-*) ;; *) echo "No valid Nebula key (it must start with sk-). Nothing was changed. Paste the block again and paste your key at the prompt."; exit 1 ;; esac
 export ANTHROPIC_AUTH_TOKEN
-export ANTHROPIC_BASE_URL=https://nebula.cs.vu.nl/api
+export ANTHROPIC_BASE_URL=https://pro.nebula.cs.vu.nl/api
 export ANTHROPIC_MODEL=SURF.Qwen3.8-27B-FP8
 export ANTHROPIC_DEFAULT_OPUS_MODEL=$ANTHROPIC_MODEL ANTHROPIC_DEFAULT_SONNET_MODEL=$ANTHROPIC_MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL=$ANTHROPIC_MODEL CLAUDE_CODE_SUBAGENT_MODEL=$ANTHROPIC_MODEL
 export CLAUDE_CODE_MAX_CONTEXT_TOKENS=262144 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 CLAUDE_CODE_EFFORT_LEVEL=medium
@@ -545,7 +545,7 @@ Then paste the rest:
 ```powershell
 & {
   if (-not "$env:ANTHROPIC_AUTH_TOKEN".StartsWith("sk-")) { Write-Host "No valid Nebula key (it must start with sk-). Run the first line again and paste your key at the prompt." -ForegroundColor Red; return }
-  $env:ANTHROPIC_BASE_URL = "https://nebula.cs.vu.nl/api"
+  $env:ANTHROPIC_BASE_URL = "https://pro.nebula.cs.vu.nl/api"
   $env:ANTHROPIC_MODEL = "SURF.Qwen3.8-27B-FP8"
   $env:ANTHROPIC_DEFAULT_OPUS_MODEL = $env:ANTHROPIC_MODEL
   $env:ANTHROPIC_DEFAULT_SONNET_MODEL = $env:ANTHROPIC_MODEL
@@ -567,7 +567,7 @@ To use a different Nebula model, replace `SURF.Qwen3.8-27B-FP8` everywhere and s
 Ubuntu and macOS:
 
 ```bash
-curl -s https://nebula.cs.vu.nl/api/v1/messages \
+curl -s https://pro.nebula.cs.vu.nl/api/v1/messages \
   -H "Authorization: Bearer sk-..." \
   -H "anthropic-version: 2023-06-01" \
   -H "content-type: application/json" \
@@ -578,7 +578,7 @@ Windows (PowerShell):
 
 ```powershell
 $body = '{"model":"SURF.Qwen3.8-27B-FP8","max_tokens":50,"messages":[{"role":"user","content":"Say hello"}]}'
-Invoke-RestMethod https://nebula.cs.vu.nl/api/v1/messages -Method Post -ContentType "application/json" -Body $body -Headers @{ Authorization = "Bearer sk-..."; "anthropic-version" = "2023-06-01" }
+Invoke-RestMethod https://pro.nebula.cs.vu.nl/api/v1/messages -Method Post -ContentType "application/json" -Body $body -Headers @{ Authorization = "Bearer sk-..."; "anthropic-version" = "2023-06-01" }
 ```
 
 A reply containing `"type":"message"` and some text means the endpoint works. A 404 means this Nebula version doesn't offer the Anthropic endpoint; in that case Claude Code won't work with Nebula, and you should use opencode.
@@ -591,7 +591,7 @@ claude -p "Reply with the word OK"
 
 It should print `OK`. A line starting with `[claude-code:unrecognized_model]` above it is harmless: it only notes that Claude Code doesn't know the Nebula model's name. If nothing else is printed, see the "prints nothing" row in Section 7.3.
 
-Finally start `claude` interactively and type `/status`. It should list `https://nebula.cs.vu.nl/api` as the API address and `ANTHROPIC_AUTH_TOKEN` as the source of the key. If Claude Code instead asks you to log in to an Anthropic account, the settings were not picked up: don't log in for sensitive work, because then requests go to Anthropic, and see Section 7.
+Finally start `claude` interactively and type `/status`. It should list `https://pro.nebula.cs.vu.nl/api` as the API address and `ANTHROPIC_AUTH_TOKEN` as the source of the key. If Claude Code instead asks you to log in to an Anthropic account, the settings were not picked up: don't log in for sensitive work, because then requests go to Anthropic, and see Section 7.
 
 ### 5.4 Use
 
@@ -649,7 +649,8 @@ Avoid small models (a few billion parameters) and anything marked TEST for codin
 | --- | --- | --- |
 | `Not authenticated`, `the token is invalid` or HTTP 401 | The agent sent no key or a wrong one | Test the key with the command in Section 3.1. If you used an environment variable, check it in the same terminal; it should print `sk-..`. Ubuntu and macOS: `echo ${NEBULA_API_KEY:0:5}`. Windows: `$env:NEBULA_API_KEY.Substring(0,5)` |
 | `model not found` or 404 on a model | The model ID doesn't match Nebula's | Copy the ID exactly from Nebula's list (Section 3.1); for opencode rerun the script in Section 4.3 |
-| URLs end up as `.../api/v1/v1/...` or `.../api/v1/models` and fail | `/v1` was added to the base address | Use `https://nebula.cs.vu.nl/api` exactly, for both agents |
+| A web page or `404` instead of an API answer, from `https://nebula.cs.vu.nl/api` | That was Nebula's address until 1 December 2026; it now shows the user documentation | Change the address to `https://pro.nebula.cs.vu.nl/api` in your opencode config and Claude Code settings, or rerun the setup scripts |
+| URLs end up as `.../api/v1/v1/...` or `.../api/v1/models` and fail | `/v1` was added to the base address | Use `https://pro.nebula.cs.vu.nl/api` exactly, for both agents |
 | Agent loops, stops halfway or ignores tools | The model is too small for agent work | Switch to `SURF.Qwen3.8-27B-FP8` or `FAST.gpt-oss:120b` |
 | Very slow replies | Nebula is busy or loading the model | Wait a minute and try again; `FAST.*` models share VU's GPUs with other users |
 | `node` works right after installing, but is "not recognized" in every new terminal (Windows) | Node was installed with fnm, the version manager in the nodejs.org command-line instructions, which only sets up the current window | Install the Windows Installer (.msi) from nodejs.org or run `winget install OpenJS.NodeJS.LTS`, then open a new terminal. To keep fnm instead, add it to your PowerShell profile with the second command below this table |
